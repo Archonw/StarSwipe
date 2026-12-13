@@ -117,6 +117,7 @@ fun SettingsScreen(onStorages: () -> Unit, onBack: () -> Unit, onAbout: () -> Un
             if (Build.VERSION.SDK_INT >= 33) OutlinedButton(onClick = {
                 runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", ctx.packageName, null))) }
             }) { Text(stringResource(R.string.language_button)) }
+            if (io.github.archonw.starswipe.BuildConfig.SELF_UPDATE) { HorizontalDivider(); UpdateSection() }
             HorizontalDivider()
             Text(aboutText().asString(),
                 style = MaterialTheme.typography.bodySmall)

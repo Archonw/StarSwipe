@@ -1,0 +1,1 @@
+• Nueva sección «Actualización de la app» en los ajustes: busca en GitHub una versión más reciente, la descarga y la instala tras tu confirmación (solo archivos firmados con la clave de StarSwipe)

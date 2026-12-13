@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.archonw.starswipe"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "1.10.0"
+        versionCode = 22
+        versionName = "1.11.0"
     }
     // F-Droid: kein von Google verschlüsselter Abhängigkeits-Block im APK
     dependenciesInfo {
@@ -22,6 +22,12 @@ android {
         includeInBundle = false
     }
     buildFeatures { compose = true; buildConfig = true }
+    // github: mit Update-Knopf (lädt neue Versionen von GitHub). fdroid: ohne – F-Droid aktualisiert selbst.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("github") { dimension = "dist"; isDefault = true; buildConfigField("boolean", "SELF_UPDATE", "true") }
+        create("fdroid") { dimension = "dist"; buildConfigField("boolean", "SELF_UPDATE", "false") }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

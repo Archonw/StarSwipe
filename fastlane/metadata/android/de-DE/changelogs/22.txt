@@ -1,0 +1,1 @@
+• Neuer Bereich „App-Update“ in den Einstellungen: sucht auf GitHub nach einer neueren Version, lädt sie herunter und installiert sie nach deiner Bestätigung (nur mit dem StarSwipe-Schlüssel signierte Dateien)

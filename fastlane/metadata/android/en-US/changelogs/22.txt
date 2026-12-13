@@ -1,0 +1,1 @@
+• New "App update" section in the settings: checks GitHub for a newer version, downloads it and installs it after you confirm (only installs files signed with the StarSwipe key)
