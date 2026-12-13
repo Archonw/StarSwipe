@@ -256,4 +256,20 @@ class ScannerTest {
         assertEquals("gefunden 30", events.first())
         assertEquals("gefunden 31", events.last { it.startsWith("gefunden") })
     }
+
+    /** Neueste zuerst: neuester Ordner (nach Name) wird zuerst gelesen, damit früh das Richtige zu sehen ist. */
+    @Test fun walkOrderFollowsSortOrder() = runBlocking {
+        val id = db.locations().insert(location(folders = listOf("2026/01", "2026/11")))
+        val mem = InMemoryStorage(mapOf("2026/01/a.jpg" to byteArrayOf(1), "2026/01/Feier/b.jpg" to byteArrayOf(1),
+            "2026/01/Ausflug/c.jpg" to byteArrayOf(1), "2026/11/d.jpg" to byteArrayOf(1)))
+        val listed = mutableListOf<String>()
+        val spy = object : io.github.archonw.starswipe.storage.PhotoStorage by mem {
+            override suspend fun list(dir: String): List<io.github.archonw.starswipe.storage.Entry> { listed += dir; return mem.list(dir) }
+        }
+        scanner.scan(db.locations().get(id)!!, spy, newestFirst = true)
+        assertEquals(listOf("2026/11", "2026/01", "2026/01/Feier", "2026/01/Ausflug"), listed)
+        listed.clear()
+        scanner.scan(db.locations().get(id)!!, spy, newestFirst = false)
+        assertEquals(listOf("2026/01", "2026/01/Ausflug", "2026/01/Feier", "2026/11"), listed)
+    }
 }

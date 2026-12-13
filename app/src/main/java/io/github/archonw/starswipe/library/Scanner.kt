@@ -51,7 +51,10 @@ class Scanner(private val db: AppDatabase) {
         onBatch: suspend () -> Unit = {},
         onProgress: suspend (Int) -> Unit = {},
         onFound: suspend (Int) -> Unit = {},
+        /** Ordner und Dateien nach Name absteigend (neueste zuerst) bzw. aufsteigend durchgehen. */
+        newestFirst: Boolean = true,
     ) {
+        fun <T> List<T>.ordered(name: (T) -> String) = if (newestFirst) sortedByDescending(name) else sortedBy(name)
         val run = synchronized(this) { maxOf(System.currentTimeMillis(), lastRun + 1).also { lastRun = it } }
         val old = db.photos().byStorage(loc.id).associateBy { it.path }
         val visited = HashSet<String>()
@@ -64,7 +67,7 @@ class Scanner(private val db: AppDatabase) {
             if (!visited.add(dir)) return
             val entries = retrying { storage.list(dir) }.filterNot(PhotoRules::skip)
             // Neueste (nach Dateiname) zuerst, in kleinen Häppchen speichern, damit früh etwas zu sehen ist.
-            val pairs = PhotoRules.pairSidecars(entries).toList().sortedByDescending { it.first.name }
+            val pairs = PhotoRules.pairSidecars(entries).toList().ordered { it.first.name }
             if (pairs.isNotEmpty()) { found += pairs.size; onFound(found) }
             for (chunk in pairs.chunked(CHUNK)) {
                 val batch = coroutineScope {
@@ -84,10 +87,10 @@ class Scanner(private val db: AppDatabase) {
                 onBatch()
                 onProgress(checked)
             }
-            for (d in entries.filter { it.isDir }) walk(d.path)
+            for (d in entries.filter { it.isDir }.ordered { it.name }) walk(d.path)
         }
 
-        for (folder in loc.folders) walk(folder.trim('/'))
+        for (folder in loc.folders.ordered { it }) walk(folder.trim('/'))
         db.photos().deleteNotSeen(loc.id, run)
     }
 

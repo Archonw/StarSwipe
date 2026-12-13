@@ -29,9 +29,9 @@ interface PhotoDao {
         """SELECT p.* FROM photos p JOIN storage_locations s ON s.id = p.storageId
            WHERE s.enabled = 1 AND p.sidecarBroken = 0 AND (:only = -1 OR p.storageId = :only)
              AND (:showRated OR p.rating IS NULL OR (s.oneStarIsUnrated = 1 AND p.rating = 1))
-           ORDER BY p.takenAt DESC, p.path"""
+           ORDER BY CASE WHEN :newestFirst THEN -p.takenAt ELSE p.takenAt END, p.path"""
     )
-    fun queue(showRated: Boolean, only: Long): Flow<List<PhotoEntity>>
+    fun queue(showRated: Boolean, only: Long, newestFirst: Boolean = true): Flow<List<PhotoEntity>>
 
     @Query(
         """SELECT p.storageId AS storageId, COUNT(*) AS count FROM photos p JOIN storage_locations s ON s.id = p.storageId

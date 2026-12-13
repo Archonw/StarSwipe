@@ -64,4 +64,11 @@ class PhotoDaoTest {
             photo(b, "4.jpg", 4, rating = 1), photo(b, "5.jpg", 5, broken = true)))
         assertEquals(mapOf(a to 2), dao.unratedCounts().first().associate { it.storageId to it.count })
     }
+
+    @Test fun queueCanSortOldestFirst() = runBlocking {
+        val a = db.locations().insert(location())
+        dao.upsert(listOf(photo(a, "x/alt.jpg", 100), photo(a, "y/neu.jpg", 300), photo(a, "x/mitte.jpg", 200)))
+        assertEquals(listOf("x/alt.jpg", "x/mitte.jpg", "y/neu.jpg"), dao.queue(false, PhotoDao.ALL, false).first().map { it.path })
+        assertEquals(listOf("y/neu.jpg", "x/mitte.jpg", "x/alt.jpg"), dao.queue(false, PhotoDao.ALL, true).first().map { it.path })
+    }
 }

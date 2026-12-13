@@ -1,0 +1,2 @@
+• New setting "Order when rating": newest or oldest photos first
+• Folders are read in that order too, and photos read later are sorted into their place instead of being appended at the end

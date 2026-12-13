@@ -38,8 +38,11 @@ class LibraryRepository(
     val active: StateFlow<Int> = _active
 
     /** [only]: nur dieser Speicherort, null = alle aktiven. */
-    fun queue(showRated: Boolean, only: Long? = null): Flow<List<PhotoEntity>> =
-        db.photos().queue(showRated, only ?: io.github.archonw.starswipe.db.PhotoDao.ALL)
+    fun queue(showRated: Boolean, only: Long? = null, newestFirst: Boolean = true): Flow<List<PhotoEntity>> =
+        db.photos().queue(showRated, only ?: io.github.archonw.starswipe.db.PhotoDao.ALL, newestFirst)
+
+    /** Eingestellte Reihenfolge; das Einlesen geht Ordner in derselben Richtung durch, damit früh das Richtige erscheint. */
+    var newestFirst: suspend () -> Boolean = { true }
 
     private class Listener(
         val onBatch: suspend () -> Unit,
@@ -185,7 +188,7 @@ class LibraryRepository(
                     val stopped = try {
                         coroutineScope {
                             val job = launch {
-                                scanner.scan(loc, s, { pendingPaths(loc.id) }, onBatch,
+                                scanner.scan(loc, s, { pendingPaths(loc.id) }, onBatch, newestFirst = newestFirst(),
                                     onProgress = { n -> last = n; _scanning.value = ScanStatus(loc.id, lastFound, n); onProgress(before + n) },
                                     onFound = { n -> lastFound = n; _scanning.value = ScanStatus(loc.id, n, last); onFound(foundBefore + n) })
                             }

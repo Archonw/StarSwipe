@@ -95,6 +95,31 @@ class RateCoreTest {
         assertEquals(expected, c.state.value.current!!.path)
     }
 
+    /** Nachträglich eingelesene Fotos landen an ihrem Platz in der Reihenfolge, nicht hinten. */
+    @Test fun latePhotosAreSortedIntoUpcoming() = runTest {
+        val id = db.locations().insert(location(name = "NAS"))
+        stores[id] = InMemoryStorage()
+        val c = RateCore(LibraryRepository(db) { stores[it] }, RatingService(db, { stores[it] }) {}) { db.locations().get(it)?.name }
+        db.photos().upsert(listOf(io.github.archonw.starswipe.db.photo(id, "A/alt.jpg", 100), io.github.archonw.starswipe.db.photo(id, "A/neu.jpg", 300)))
+        c.load()
+        assertEquals("A/neu.jpg", c.state.value.current!!.path)
+        db.photos().upsert(listOf(io.github.archonw.starswipe.db.photo(id, "B/mitte.jpg", 200), io.github.archonw.starswipe.db.photo(id, "B/neuer.jpg", 400)))
+        c.sync()
+        assertEquals(listOf("A/neu.jpg", "B/neuer.jpg", "B/mitte.jpg", "A/alt.jpg"), c.order())
+    }
+
+    @Test fun oldestFirstOrderAndLatePhotos() = runTest {
+        val id = db.locations().insert(location(name = "NAS"))
+        stores[id] = InMemoryStorage()
+        val c = RateCore(LibraryRepository(db) { stores[it] }, RatingService(db, { stores[it] }) {}) { db.locations().get(it)?.name }
+        db.photos().upsert(listOf(io.github.archonw.starswipe.db.photo(id, "A/alt.jpg", 100), io.github.archonw.starswipe.db.photo(id, "A/neu.jpg", 300)))
+        c.setNewestFirst(false)
+        assertEquals(listOf("A/alt.jpg", "A/neu.jpg"), c.order())
+        db.photos().upsert(listOf(io.github.archonw.starswipe.db.photo(id, "B/mitte.jpg", 200)))
+        c.sync()
+        assertEquals(listOf("A/alt.jpg", "B/mitte.jpg", "A/neu.jpg"), c.order())
+    }
+
     @Test fun emptyQueueHasNullCurrent() = runTest {
         val c = core()
         assertNull(c.state.value.current)

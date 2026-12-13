@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -36,6 +37,7 @@ class RateViewModel(private val c: AppContainer, only: Long? = null) : ViewModel
 
     init {
         viewModelScope.launch {
+            core.setNewestFirst(c.settings.ui.first().newestFirst)
             core.load()
             // Einlesen im App-Bereich: läuft weiter, wenn der Bildschirm kurz verlassen wird (Einstellungen o. Ä.).
             c.scope.launch {
@@ -43,6 +45,8 @@ class RateViewModel(private val c: AppContainer, only: Long? = null) : ViewModel
             }
         }
         viewModelScope.launch { core.watch() }
+        // Reihenfolge in den Einstellungen geändert, während der Bildschirm offen ist
+        viewModelScope.launch { c.settings.ui.map { it.newestFirst }.distinctUntilChanged().collect { core.setNewestFirst(it) } }
     }
 
     fun rate(stars: Int) = viewModelScope.launch { core.rate(stars) }

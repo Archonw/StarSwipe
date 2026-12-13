@@ -84,6 +84,15 @@ fun SettingsScreen(onStorages: () -> Unit, onBack: () -> Unit, onAbout: () -> Un
                 }
             }
             HorizontalDivider()
+            Text(stringResource(R.string.sort_order), style = MaterialTheme.typography.titleMedium)
+            listOf(true to R.string.sort_newest_first, false to R.string.sort_oldest_first).forEach { (newest, label) ->
+                Row(Modifier.fillMaxWidth().selectable(selected = ui.newestFirst == newest, role = Role.RadioButton,
+                    onClick = { scope.launch { c.settings.setNewestFirst(newest) } }), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = ui.newestFirst == newest, onClick = null)
+                    Text(stringResource(label))
+                }
+            }
+            HorizontalDivider()
             Text(stringResource(R.string.swipe_mapping), style = MaterialTheme.typography.titleMedium)
             Direction.entries.forEach { d ->
                 StarsChooser(d.label(), ui.swipeMap.getValue(d)) { n -> scope.launch { c.settings.setSwipe(d, n) } }

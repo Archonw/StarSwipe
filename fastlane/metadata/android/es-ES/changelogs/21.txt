@@ -1,0 +1,2 @@
+• Nuevo ajuste «Orden al valorar»: fotos más recientes o más antiguas primero
+• Las carpetas se leen en ese orden y las fotos leídas después se colocan en su sitio en lugar de añadirse al final

@@ -1,5 +1,6 @@
 package io.github.archonw.starswipe
 
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.room.Room
 import io.github.archonw.starswipe.db.AppDatabase
@@ -57,7 +58,9 @@ class AppContainer(context: Context) {
     suspend fun forget(id: Long) = cacheLock.withLock { cache.remove(id) }
 
     val ratings = RatingService(db, ::storage) { storageId -> scope.launch { enqueueFlush(storageId) } }
-    val library = LibraryRepository(db, { ratings.pendingPaths(it) }, ::storage)
+    val library = LibraryRepository(db, { ratings.pendingPaths(it) }, ::storage).also { lib ->
+        lib.newestFirst = { settings.ui.first().newestFirst }
+    }
 
     init {
         // Läuft ein Einlesen, hält ein Vordergrund-Dienst die App am Leben, auch wenn sie in den Hintergrund geht.

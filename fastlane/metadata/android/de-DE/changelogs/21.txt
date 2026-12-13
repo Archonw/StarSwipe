@@ -1,0 +1,2 @@
+• Neue Einstellung „Reihenfolge beim Bewerten“: neueste oder älteste Fotos zuerst
+• Ordner werden in dieser Reihenfolge eingelesen, und später eingelesene Fotos werden an ihrer Stelle einsortiert statt hinten angehängt

@@ -4,6 +4,9 @@
     <string name="cancel">Abbrechen</string>
     <string name="upload_now">Jetzt hochladen</string>
     <string name="jump_to_folder">Zu Ordner springen</string>
+    <string name="sort_order">Reihenfolge beim Bewerten</string>
+    <string name="sort_newest_first">Neueste Fotos zuerst</string>
+    <string name="sort_oldest_first">Älteste Fotos zuerst</string>
     <string name="ok">OK</string>
     <string name="settings">Einstellungen</string>
     <string name="add_storage">Speicherort hinzufügen</string>

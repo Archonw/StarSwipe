@@ -55,6 +55,10 @@ class RateCore(
     private var snapshot: List<PhotoEntity> = emptyList()
     private var index = 0
     private var showRated = false
+    private var newestFirst = true
+    private val order: Comparator<PhotoEntity>
+        get() = if (newestFirst) compareByDescending<PhotoEntity> { it.takenAt }.thenBy { it.path }
+            else compareBy<PhotoEntity> { it.takenAt }.thenBy { it.path }
     private var failing: Map<Long, StorageException> = emptyMap()
     private var message: UiText? = null
     private var loading = false
@@ -108,18 +112,17 @@ class RateCore(
         return UiText.Lines(lines)
     }
 
-    private suspend fun queue() = library.queue(showRated, only).first().filter { it.storageId !in failing }
+    private suspend fun queue() = library.queue(showRated, only, newestFirst).first().filter { it.storageId !in failing }
 
     private suspend fun resnapshot() { snapshot = queue(); index = 0; undoStack.clear() }
 
-    /** Nach einem Einlesen während des Bewertens: Neues hinten anhängen, Unerreichbares danach weglassen. */
+    /** Nach einem Einlesen während des Bewertens: Neues in den kommenden Teil einsortieren, Unerreichbares danach weglassen. */
     private suspend fun merge() {
         prune()
-        val fresh = queue()
         val known = snapshot.map { it.storageId to it.path }.toHashSet()
-        val head = snapshot.take(index + 1)
+        val fresh = queue().filter { (it.storageId to it.path) !in known }
         val tail = snapshot.drop(index + 1).filter { it.storageId !in failing }
-        snapshot = head + tail + fresh.filter { (it.storageId to it.path) !in known }
+        snapshot = snapshot.take(index + 1) + (tail + fresh).sortedWith(order)
     }
 
     suspend fun rate(stars: Int) = lock.withLock {
@@ -154,9 +157,12 @@ class RateCore(
         snapshot = kept
     }
 
+    /** Neu Eingelesenes in den noch kommenden Teil einsortieren (bereits Gezeigtes bleibt, wo es ist). */
     private suspend fun appendFresh() {
         val known = snapshot.map { it.storageId to it.path }.toHashSet()
-        snapshot = snapshot + queue().filter { (it.storageId to it.path) !in known }
+        val fresh = queue().filter { (it.storageId to it.path) !in known }
+        if (fresh.isEmpty()) return
+        snapshot = snapshot.take(index + 1) + (snapshot.drop(index + 1) + fresh).sortedWith(order)
     }
 
     /** Ordner in Reihenfolge der Warteschlange (neueste zuerst) mit Anzahl Fotos darin. */
@@ -203,6 +209,7 @@ class RateCore(
     }
 
     suspend fun setShowRated(on: Boolean) = lock.withLock { showRated = on; resnapshot(); emit() }
+    suspend fun setNewestFirst(on: Boolean) = lock.withLock { if (newestFirst != on || snapshot.isEmpty()) { newestFirst = on; resnapshot() }; emit() }
 
     fun clearMessage() { message = null; _state.value = _state.value.copy(message = null) }
 

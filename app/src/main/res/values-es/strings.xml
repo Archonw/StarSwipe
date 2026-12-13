@@ -4,6 +4,9 @@
     <string name="cancel">Cancelar</string>
     <string name="upload_now">Subir ahora</string>
     <string name="jump_to_folder">Ir a carpeta</string>
+    <string name="sort_order">Orden al valorar</string>
+    <string name="sort_newest_first">Fotos más recientes primero</string>
+    <string name="sort_oldest_first">Fotos más antiguas primero</string>
     <string name="ok">Aceptar</string>
     <string name="settings">Ajustes</string>
     <string name="add_storage">Añadir ubicación</string>

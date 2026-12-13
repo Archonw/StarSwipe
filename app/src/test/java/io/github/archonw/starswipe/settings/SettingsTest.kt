@@ -42,4 +42,9 @@ class SettingsTest {
         assertEquals(true, s.ui.first().autoScan)
         s.setAutoScan(false); assertEquals(false, s.ui.first().autoScan)
     }
+
+    @Test fun newestFirstDefaultsOnAndPersists() = runBlocking {
+        assertEquals(true, s.ui.first().newestFirst)
+        s.setNewestFirst(false); assertEquals(false, s.ui.first().newestFirst)
+    }
 }
